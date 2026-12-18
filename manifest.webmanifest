@@ -1,6 +1,6 @@
 {
-  "name": "台鐵環島・來回",
-  "short_name": "環島來回",
+  "name": "火車旅行",
+  "short_name": "火車旅行",
   "description": "台鐵環島行程規劃，和坐過頭再回來的來回查詢。",
   "lang": "zh-Hant-TW",
   "start_url": "./",
