@@ -60,7 +60,19 @@ button.in{cursor:pointer;font-weight:700;font-size:18px}
 .more>.grid{padding:0 12px 4px}
 .ck{display:flex;align-items:center;gap:8px;white-space:nowrap;padding:10px 14px 12px;font-size:15px}
 .ck input{width:20px;height:20px;accent-color:var(--ac);margin:0}
-.tl.short{max-height:none}
+.tl.acc{max-height:none;overflow:visible;border:0;padding:0;gap:8px}
+.tl.acc>button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px}
+.tl.acc>button.on{border-color:var(--ac);background:var(--card);box-shadow:inset 4px 0 0 var(--ac)}
+.tl .cv{display:inline-block;width:1em;color:var(--mut);transition:transform .15s}
+.tl button.on .cv{transform:rotate(90deg);color:var(--ac)}
+.det{padding:0 0 10px;border-bottom:2px solid var(--ac)}
+.det .sum{margin:6px 0 8px;padding:10px 12px}
+.det h2{font-size:17px;margin:14px 0 4px}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle;box-sizing:border-box}
+.legend i.w{border:2px dashed var(--mut)}
+.legend i.x{background:var(--mut);opacity:.55}
+.legend i.f{border:2px solid var(--ac2);background:color-mix(in srgb,var(--ac2) 18%,transparent)}
 .mtr{margin-top:6px;width:100%}
 /* gantt */
 .gt{padding:6px 2px 2px}
@@ -510,6 +522,7 @@ $('pkq').addEventListener('input',pkDraw);
 const stBtn=(el,v,ph)=>{el.textContent=v||ph;el.classList.toggle('empty',!v)};
 
 // ================= 來回 =================
+const fh=m=>fm(Math.round(m)%1440);
 let rtSel=null,rtSeq=0,rtAll=false;
 function rtUI(){stBtn($('rA'),SET.A,'選擇上車站');stBtn($('rB'),SET.B,'選擇下車站')}
 // 24-hour display over the native time picker
@@ -545,22 +558,28 @@ async function rtLoad(){
     if(s[ia][2]>=from)list.push({ti,dep:s[ia][2],arr:s[ib][1]})}
   list.sort((x,y)=>x.dep-y.dep);
   const L=list.slice(0,40);
-  if(rtSel==null||!L.some(x=>x.ti===rtSel))rtSel=L.length?L[0].ti:null;
+  if(rtSel!=null&&!L.some(x=>x.ti===rtSel))rtSel=null;
   RT={G,a,b,L,e,date};
   rtTrains();rtCompute();
 }
 function rtTrains(){
   const {G,L}=RT,si=L.findIndex(x=>x.ti===rtSel);if(si>=4)rtAll=true;
   const show=rtAll?L:L.slice(0,4);
-  $('rTrains').innerHTML=`<h2>你搭的車</h2>`+(L.length?`<div class="tl short" id="rTl">${show.map(x=>`<button type="button" data-ti="${x.ti}" class="${x.ti===rtSel?'on':''}"><span class="t n">${fm(x.dep)} → ${fm(x.arr)}</span>${chip(G,x)}</button>`).join('')}</div>`+
+  $('rOut').innerHTML='';
+  $('rTrains').innerHTML=`<h2>你搭的車</h2><p class="lead">點你搭的那班，明細會展開在它下面。</p>`+(L.length?`<div class="tl acc" id="rTl">${show.map(x=>`<button type="button" data-ti="${x.ti}" class="${x.ti===rtSel?'on':''}" aria-expanded="${x.ti===rtSel}"><span class="cv" aria-hidden="true">▸</span><span class="t n">${fh(x.dep)} → ${fh(x.arr)}</span>${chip(G,x)}</button>`+(x.ti===rtSel?'<div class="det" id="rDet"></div>':'')).join('')}</div>`+
     (L.length>4&&!rtAll?`<button type="button" class="btn sm mtr" id="rAll">更多班次（還有 ${L.length-4} 班）</button>`:'')
-    :`<div class="empty-msg">${fm(pt($('rf').value)??0)} 之後沒有 ${esc(SET.A)} 直達 ${esc(SET.B)} 的車。${SET.rtRsv?'':'可以在「更多設定」勾「包含對號列車」試試。'}</div>`);
+    :`<div class="empty-msg">${fh(pt($('rf').value)??0)} 之後沒有 ${esc(SET.A)} 直達 ${esc(SET.B)} 的車。${SET.rtRsv?'':'可以在「更多設定」勾「包含對號列車」試試。'}</div>`);
 }
 $('rTrains').addEventListener('click',e=>{
   if(e.target.closest('#rAll')){rtAll=true;rtTrains();return}
-  const b=e.target.closest('button[data-ti]');if(!b)return;rtSel=+b.dataset.ti;$('rTl').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));rtCompute()});
+  const b=e.target.closest('#rTl>button[data-ti]');if(!b)return;const ti=+b.dataset.ti;rtSel=rtSel===ti?null:ti;rtOpen=-1;rtTrains();rtCompute();
+  const n=$('rTl').querySelector(`button[data-ti="${ti}"]`);if(n){n.focus({preventScroll:true});if(rtSel!=null)n.scrollIntoView({block:'nearest',behavior:'smooth'})}});
 // ---------- gantt (same idea as 台鐵最快轉乘: each row = a text line, then its bar; widths follow time)
-function gantt(rows){return `<div class="gt"><div class="gg">${rows.map(r=>`<div class="gr" data-d="${Math.max(0,r.d)}" data-min="${r.min||14}"><div class="gl"><span>${r.label}</span></div><div class="gk">${r.bar}</div></div>`).join('')}</div></div>`}
+function gantt(rows){
+  const tys=new Map();let w=false,f=false,x=false;
+  for(const r of rows){if(r.ty)tys.set(sty(r.ty),col(r.ty));if(r.bar.includes('gw'))w=true;if(r.bar.includes('gf'))f=true;if(r.bar.includes('gx'))x=true}
+  const leg=[...tys].map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')+(w?'<span><i class="w"></i>候車</span>':'')+(x?'<span><i class="x"></i>走到閘門</span>':'')+(f?'<span><i class="f"></i>可多坐的時間</span>':'');
+  return `<div class="gt"><div class="gg">${rows.map(r=>`<div class="gr" data-d="${Math.max(0,r.d)}" data-min="${r.min||14}"><div class="gl"><span>${r.label}</span></div><div class="gk">${r.bar}</div></div>`).join('')}</div><div class="legend">${leg}</div></div>`}
 function layoutGantt(root){
   root.querySelectorAll('.gg').forEach(g=>{
     const W=g.clientWidth;if(!W)return;
@@ -579,14 +598,15 @@ function layoutGantt(root){
   });
 }
 let gro=null;
-const rideRow=(G,l,pre)=>{const t=G.db.tr[l.ti];return {d:l.arr-l.dep,min:String(t.no).length*9+16,label:`${pre||''}<span class="chip" style="background:${col(t.ty)};font-size:12px">${esc(sty(t.ty))}</span><b>${esc(G.db.st[l.from])}</b><span class="tm">（${fm(l.dep)}）</span> → <b>${esc(G.db.st[l.to])}</b><span class="tm">（${fm(l.arr)}）</span>`,bar:`<i class="gb" style="background:${col(t.ty)}" title="${esc(sty(t.ty))} ${esc(t.no)}">${esc(t.no)}</i>`}};
+const rideRow=(G,l,pre)=>{const t=G.db.tr[l.ti];return {d:l.arr-l.dep,min:String(t.no).length*9+16,ty:t.ty,label:`${pre||''}<b>${esc(G.db.st[l.from])}</b><span class="tm">（${fh(l.dep)}）</span> → <b>${esc(G.db.st[l.to])}</b><span class="tm">（${fh(l.arr)}）</span>`,bar:`<i class="gb" style="background:${col(t.ty)}" title="${esc(sty(t.ty))} ${esc(t.no)}">${esc(t.no)}</i>`}};
 const waitRow=(d,label)=>({d,min:14,label,bar:'<i class="gw"></i>'});
 function legRows(G,L,contFirst){const o=[];L.forEach((l,i)=>{if(i)o.push(waitRow(l.dep-L[i-1].arr,`<b>${esc(G.db.st[l.from])}</b> 換車<span class="tm">（${l.dep-L[i-1].arr} 分）</span>`));o.push(rideRow(G,l,contFirst&&!i?'續坐 ':''))});return o}
 // hop counts along the line (unweighted), for "多坐 N 站"
 function hopsFrom(e,src){const adj={};for(const [a,b] of e){(adj[a]||(adj[a]=[])).push(b);(adj[b]||(adj[b]=[])).push(a)}const H={[src]:0},Q=[src];while(Q.length){const u=Q.shift();for(const v of adj[u]||[])if(H[v]==null){H[v]=H[u]+1;Q.push(v)}}return H}
 let rtOpen=-1;
 function rtCompute(){
-  if(!RT||rtSel==null){if(RT)$('rOut').innerHTML='';return}
+  if(!RT||rtSel==null||!$('rDet'))return;
+  const OUT=$('rDet');
   const {G,a,b,L,e}=RT,x=L.find(v=>v.ti===rtSel);if(!x)return;
   const buf=SET.buf,xf=SET.xf,entry=x.dep-SET.lead,An=G.db.st[a],Bn=G.db.st[b];
   const DA=e?distFrom(e,An):null,DB_=e?distFrom(e,Bn):null,HB=e?hopsFrom(e,Bn):null;
@@ -595,14 +615,9 @@ function rtCompute(){
   if(SET.lim!=='auto')lim=+SET.lim;else if(km!=null)lim=km<=70?180:km<=200?480:720;else{lim=180;fall=true}
   const exitBy=entry+lim,dl=pt($('rDl').value);
   const dlT=dl!=null?(dl<entry-60?dl+1440:dl):INF;
-  const latest=Math.min(exitBy-buf,dlT),byUser=dlT<=exitBy-buf;
+  let lastB=0;for(const c of G.C)if(c[3]===b&&c[1]>lastB)lastB=c[1];
+  const latest=Math.min(exitBy-buf,dlT,lastB),byUser=dlT<=exitBy-buf&&dlT<=lastB;
   const t=G.db.tr[x.ti];
-  const sumRows=[waitRow(x.dep-entry,`<b>${esc(An)}</b> 進站<span class="tm">（${fm(entry)}）</span>・候車 ${x.dep-entry} 分`),
-    rideRow(G,{ti:x.ti,from:a,to:b,dep:x.dep,arr:x.arr}),
-    {d:Math.max(latest-x.arr,0),min:40,label:latest>x.arr?`到 ${esc(Bn)} 後還能多坐 <b>${dur(latest-x.arr)}</b>・最晚 <b>${fm(latest)}</b> 回到 ${esc(Bn)}`:`<span class="warn">到 ${esc(Bn)} 就已經沒有時間了</span>`,bar:'<i class="gf"></i>'}];
-  let html=`<div class="sum">${gantt(sumRows)}<div class="lead" style="margin:2px 0 0">${byUser?`照你設的 ${fm(dlT)} 前回到 ${esc(Bn)}`:`悠遊卡最晚 <b class="n">${fm(exitBy)}</b> 要在 ${esc(Bn)} 出站（${lim/60} 小時${SET.lim==='auto'&&km!=null?'，約 '+Math.round(km)+' 公里':''}）`}${fall?'<br><span class="warn">里程資料抓不到，先用最保守的 3 小時。</span>':''}</div></div>`;
-  if(latest<=x.arr){$('rOut').innerHTML=html;layoutGantt($('rOut'));return}
-  // keep going forward from B (still on the train, or change to another train in the same direction), then come back to B in time
   const F=ea(G,b,x.arr,x.ti,xf,latest);
   const fwd=X=>{const n=G.db.st[X];
     if(DA&&DB_&&DA[n]!=null&&DB_[n]!=null&&DA[Bn]!=null)return DB_[n]>0.5&&Math.abs(DA[n]-(DA[Bn]+DB_[n]))<1;
@@ -620,32 +635,37 @@ function rtCompute(){
     const nm=G.db.st[X];
     let hop=HB&&HB[nm]!=null?HB[nm]:null;
     if(hop==null){hop=0;for(const l of out){const s=G.db.tr[l.ti].s;const i0=s.findIndex(q=>q[0]===l.from),i1=s.findIndex((q,i)=>i>i0&&q[0]===l.to);hop+=Math.max(0,i1-i0)}}
-    // backup: if you miss the first return train, is there another one in time?
     const R2=ea(G,X,back[0].dep+1,null,xf,latest),bk=R2.S[b]<=latest?path(R2,b):null;
     res.push({X,nm,out,back,same,hop,bk,bkArr:bk?R2.S[b]:null,arrX:F.S[X],retB:R.S[b],score:DB_&&DB_[nm]!=null?DB_[nm]:hop});
   }
+  const lastRet=res.length?Math.max(...res.map(r=>r.retB)):x.arr;
+  const sumRows=[waitRow(x.dep-entry,`<b>${esc(An)}</b> 進站<span class="tm">（${fh(entry)}）</span>・候車 ${x.dep-entry} 分`),
+    rideRow(G,{ti:x.ti,from:a,to:b,dep:x.dep,arr:x.arr}),
+    ...(res.length?[{d:Math.max(latest-x.arr,0),min:40,label:`到 ${esc(Bn)} 後還能多坐 <b>${dur(latest-x.arr)}</b>・最晚 <b>${fh(latest)}</b> 回到 ${esc(Bn)}`,bar:'<i class="gf"></i>'}]
+      :[{d:buf,min:14,label:`走到閘門 ${buf} 分・<b>${fh(x.arr+buf)}</b> 出站`,bar:'<i class="gx"></i>'}])];
+  let html=`<div class="sum">${gantt(sumRows)}<div class="lead" style="margin:2px 0 0">${byUser?`照你設的 ${fh(dlT)} 前回到 ${esc(Bn)}`:`悠遊卡最晚 <b class="n">${fh(exitBy)}</b> 要在 ${esc(Bn)} 出站（${lim/60} 小時${SET.lim==='auto'&&km!=null?'，約 '+Math.round(km)+' 公里':''}）`}${fall?'<br><span class="warn">里程資料抓不到，先用最保守的 3 小時。</span>':''}</div></div>`;
   res.sort((p,q)=>q.score-p.score||q.arrX-p.arrX);
   const top=res.slice(0,25);
-  if(!top.length){$('rOut').innerHTML=html+`<div class="empty-msg">時間內沒辦法再往前坐又回得來，到 ${esc(Bn)} 就下車吧。</div>`;layoutGantt($('rOut'));return}
-  if(rtOpen>=top.length)rtOpen=-1;
+  if(!top.length){OUT.innerHTML=html+`<div class="empty-msg warn">這班到 ${esc(Bn)} 就要出站，沒有可以多坐再折返的方案。</div>`;layoutGantt(OUT);return}
+  if(rtOpen>=top.length)rtOpen=-1;void lastRet;
   html+=`<h2>可以坐到這些站再折返</h2><p class="lead">由遠到近，共 ${res.length} 站${res.length>25?'，列出最遠的 25 站':''}。點一列看甘特圖。</p><div class="res" id="rRes">`+
   top.map((r,i)=>{
     const wait=r.back[0].dep-r.arrX,exitAt=r.retB+buf,left=exitBy-exitAt,tight=wait<5;
     const rows=[...legRows(G,r.out,true),waitRow(wait,`<b>${esc(r.nm)}</b> 折返候車<span class="tm">（${wait} 分）</span>`),...legRows(G,r.back,false),
-      {d:buf,min:14,label:`走到閘門 ${buf} 分・<b>${fm(exitAt)}</b> 出站`,bar:'<i class="gx"></i>'}];
-    if(left>0)rows.push({d:left,min:30,label:`離出站時限還有 <b>${left}</b> 分（${fm(exitBy)}）`,bar:'<i class="gf"></i>'});
-    const bt=G.db.tr[r.back[0].ti],bkTxt=r.bk?`<div class="bk ok">✓ 備案：錯過 ${fm(r.back[0].dep)} 這班，可搭 ${fm(r.bk[0].dep)} ${esc(tname(G,r.bk[0].ti))}，${fm(r.bkArr)} 回到 ${esc(Bn)}，來得及出站。</div>`
-      :`<div class="bk bad">⚠ 錯過 ${fm(r.back[0].dep)} 的 ${esc(sty(bt.ty))} ${esc(bt.no)}，就趕不上出站時限。</div>`;
+      {d:buf,min:14,label:`走到閘門 ${buf} 分・<b>${fh(exitAt)}</b> 出站`,bar:'<i class="gx"></i>'}];
+    if(left>0)rows.push({d:left,min:30,label:`離出站時限還有 <b>${left}</b> 分（${fh(exitBy)}）`,bar:'<i class="gf"></i>'});
+    const bt=G.db.tr[r.back[0].ti],bkTxt=r.bk?`<div class="bk ok">✓ 備案：錯過 ${fh(r.back[0].dep)} 這班，可搭 ${fh(r.bk[0].dep)} ${esc(tname(G,r.bk[0].ti))}，${fh(r.bkArr)} 回到 ${esc(Bn)}，來得及出站。</div>`
+      :`<div class="bk bad">⚠ 錯過 ${fh(r.back[0].dep)} 的 ${esc(sty(bt.ty))} ${esc(bt.no)}，就趕不上出站時限。</div>`;
     return `<div class="rc${i===rtOpen?' open':''}${i===0?' far':''}" data-i="${i}" tabindex="0" role="button" aria-expanded="${i===rtOpen}">
     <div class="top"><span class="nm"><span class="st">${esc(r.nm)}</span><span class="hop">多坐 ${r.hop} 站</span><span class="tag ${r.same?'same':'chg'}">${r.same?'同車':'換車'}</span>${i===0?'<span class="tag far">最遠</span>':''}</span>
       <span class="rt">${r.bk?'<span class="tag ok">✓ 有備案</span>':'<span class="tag bad">⚠ 沒備案</span>'}${tight?'<span class="tag tight">轉車緊</span>':''}</span></div>
-    <div class="ln n">折返等 ${wait} 分・<b>${fm(r.retB)}</b> 回到 ${esc(Bn)}・出站剩 <span class="${left<10?'lw':'lg'}">${left} 分</span></div>
+    <div class="ln n">折返等 ${wait} 分・<b>${fh(r.retB)}</b> 回到 ${esc(Bn)}・出站剩 <span class="${left<10?'lw':'lg'}">${left} 分</span></div>
     ${i===rtOpen?`<div class="legs">${gantt(rows)}${bkTxt}</div>`:''}</div>`}).join('')+'</div>';
-  $('rOut').innerHTML=html;layoutGantt($('rOut'));
-  if(!gro&&window.ResizeObserver){gro=new ResizeObserver(()=>layoutGantt($('rOut')));gro.observe($('rOut'))}
+  OUT.innerHTML=html;layoutGantt(OUT);
+  if(!gro&&window.ResizeObserver){gro=new ResizeObserver(()=>{const d=$('rDet');if(d)layoutGantt(d)});gro.observe($('rTrains'))}
 }
-$('rOut').addEventListener('click',e=>{const c=e.target.closest('.rc');if(!c)return;const i=+c.dataset.i;rtOpen=rtOpen===i?-1:i;rtCompute();const n=$('rOut').querySelector(`.rc[data-i="${i}"]`);if(n)n.focus({preventScroll:true})});
-$('rOut').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.rc')){e.preventDefault();e.target.click()}});
+$('rTrains').addEventListener('click',e=>{const c=e.target.closest('.rc');if(!c)return;const i=+c.dataset.i;rtOpen=rtOpen===i?-1:i;rtCompute();const n=$('rDet')&&$('rDet').querySelector(`.rc[data-i="${i}"]`);if(n)n.focus({preventScroll:true})});
+$('rTrains').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.rc')){e.preventDefault();e.target.click()}});
 
 // ================= 環島 =================
 // counties around the island, clockwise (north → east → south → west)
