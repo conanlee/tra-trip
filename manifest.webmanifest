@@ -1,0 +1,15 @@
+{
+  "name": "台鐵環島・來回",
+  "short_name": "環島來回",
+  "description": "台鐵環島行程規劃，和坐過頭再回來的來回查詢。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f6b4f",
+  "theme_color": "#0f6b4f",
+  "icons": [
+    {"src": "icon-trip-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-trip-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
