@@ -4,26 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>火車旅行</title>
-<meta name="theme-color" content="#0f6b4f">
+<meta name="theme-color" content="#0a5ea8">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-trip-192.png">
-<link rel="apple-touch-icon" href="icon-trip-180.png">
+<link rel="icon" href="icon-trip2-192.png">
+<link rel="apple-touch-icon" href="icon-trip2-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="火車旅行">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1714);--card:light-dark(#f4f7f6,#16231f);--line:light-dark(#dfe7e4,#2a3a35);--fg:light-dark(#14201c,#e6eeeb);--mut:light-dark(#5d6e68,#9fb1aa);--ac:#0f6b4f;--ac2:light-dark(#0f6b4f,#43c79b);--exp:#e4572e;--mid:#f0a202;--loc:#1c6dd0;--rsv:#8a3ffc;--warn:#c0392b;--ok:#1e8a4c}
+:root{color-scheme:light dark;--bg:light-dark(#fbfdff,#0b1622);--card:light-dark(#eef6fb,#132433);--line:light-dark(#d6e4ee,#25394b);--fg:light-dark(#10263a,#e4eef6);--mut:light-dark(#5a7286,#9db3c5);--ac:light-dark(#0b6fb0,#3ea0e4);--ac2:light-dark(#11a1a0,#4fd6cf);--co:#ff6b57;--sand:light-dark(#fff4e6,#2b2216);--exp:#e4572e;--mid:#f0a202;--loc:#1c6dd0;--rsv:#8a3ffc;--warn:#c0392b;--ok:#1e8a4c}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 [hidden]{display:none!important}
 button,select,input{font:inherit;color:inherit}
-header{background:var(--ac);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 0;position:sticky;top:0;z-index:5}
+header{background:linear-gradient(120deg,#0a5ea8 0%,#0b86b8 55%,#14b0a6 100%);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 0;position:sticky;top:0;z-index:5}
+header::after{content:'';position:absolute;left:0;right:0;bottom:-11px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0h120v4c-15 0-15 7-30 7S75 4 60 4 45 11 30 11 15 4 0 4z' fill='%2314a0a6'/%3E%3C/svg%3E") repeat-x;background-size:120px 12px;pointer-events:none}
+.hd{display:flex;align-items:center;gap:10px}
+.info{position:relative;width:36px;height:36px;border-radius:50%;border:0;background:#ffffff26;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.info .dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ffb020;box-shadow:0 0 0 2px #0b86b8}
+.tip{position:absolute;left:12px;right:12px;top:calc(100% + 4px);max-width:520px;max-height:72vh;overflow:auto;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0004;padding:12px 14px;font-size:14.5px;line-height:1.6;z-index:9}
+.tip h4{margin:10px 0 2px;font-size:15px;color:var(--ac)}
+.tip h4:first-child{margin-top:0}
+.tip p{margin:0}
+.tip .stat{margin:10px 0 0}
 header h1{margin:0 0 6px;font-size:24px;font-weight:900;letter-spacing:.5px}
 .tabs{display:flex;gap:4px}
+.tabs{position:relative;z-index:1}
 .tabs button{flex:1;background:transparent;border:0;color:#ffffffb0;padding:10px 0 12px;font-weight:700;font-size:17px;border-bottom:3px solid transparent;cursor:pointer}
 .tabs button[aria-selected=true]{color:#fff;border-bottom-color:#fff}
-main{max-width:760px;margin:0 auto;padding:12px 14px 80px}
+main{max-width:760px;margin:0 auto;padding:22px 14px 80px}
 .stat{font-size:14px;padding:7px 10px;border-radius:8px;margin-bottom:10px;background:var(--card);border-left:4px solid var(--mut)}
 .stat.ok{border-color:var(--ok)}.stat.bk,.stat.old{border-color:var(--mid)}.stat.bad{border-color:var(--warn)}
+.stat:empty{display:none}
 .stat .why{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid .full{grid-column:1/-1}
@@ -38,8 +49,35 @@ button.in{cursor:pointer;font-weight:700;font-size:18px}
 .seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg2 button{border:0;background:transparent;padding:10px 14px;min-height:44px;cursor:pointer;font-size:15px;font-weight:600}
 .seg2 button[aria-pressed=true]{background:var(--ac);color:#fff}
+.tw{position:relative;display:flex;align-items:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.tw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
+.tw .tv.em{color:var(--mut);font-weight:500;font-size:16px}
+.more{margin:12px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.more>summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary .mt1{font-weight:700;color:var(--ac)}
+.more>summary .ms{color:var(--mut);font-size:14px}
+.more>.grid{padding:0 12px 4px}
+.ck{display:flex;align-items:center;gap:8px;white-space:nowrap;padding:10px 14px 12px;font-size:15px}
+.ck input{width:20px;height:20px;accent-color:var(--ac);margin:0}
+.tl.short{max-height:none}
+.mtr{margin-top:6px;width:100%}
+/* gantt */
+.gt{padding:6px 2px 2px}
+.gg{position:relative;padding:2px 0}
+.gr{position:relative;margin:2px 0 9px}
+.gl{display:flex;font-size:14px;line-height:1.4;min-height:20px}
+.gl>span{max-width:100%}
+.gl .tm{color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gk{position:relative;height:24px;margin-top:3px}
+.gb{position:absolute;top:0;bottom:0;border-radius:5px;font-style:normal;color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 4px;box-sizing:border-box;overflow:hidden}
+.gw{position:absolute;top:0;bottom:0;box-sizing:border-box;border:2px dashed var(--mut);border-radius:5px;background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--mut) 18%,transparent) 5px 7px)}
+.gf{position:absolute;top:0;bottom:0;box-sizing:border-box;border-radius:5px;border:2px solid var(--ac2);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ac2) 22%,transparent) 0 6px,color-mix(in srgb,var(--ac2) 8%,transparent) 6px 12px)}
+.gx{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--mut);opacity:.55}
+.bk{margin-top:6px;font-size:14px}
+.bk.ok{color:light-dark(#18794a,#7be0a6)}.bk.bad{color:var(--warn)}
 .btn{border:0;border-radius:10px;padding:12px 16px;min-height:48px;font-size:16px;font-weight:700;cursor:pointer;background:var(--card);border:1px solid var(--line)}
-.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn.pri{background:var(--co);color:#fff;border-color:var(--co);box-shadow:0 3px 0 #d94f3c}
 .btn.sm{padding:8px 12px;min-height:48px;font-weight:600;font-size:15px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 h2{font-size:20px;margin:22px 0 8px;letter-spacing:-.01em}
@@ -59,16 +97,28 @@ h2{font-size:20px;margin:22px 0 8px;letter-spacing:-.01em}
 .sum .k{color:var(--mut)}
 /* results */
 .res{display:flex;flex-direction:column;gap:8px}
-.rc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--bg)}
-.rc.open{border-color:var(--ac2)}
+.rc{border:1px solid var(--line);border-left:5px solid var(--ac2);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--bg)}
+.rc.open{border-color:var(--ac);border-left-color:var(--ac)}
+.rc.far{border-left-color:var(--co)}
+.rc .top{flex-wrap:wrap}
+.rc .nm{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 0}
+.rc .rt{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.rc .rt .tag{margin-left:0}
+.rc .hop{font-size:14px;color:var(--mut);margin-left:8px}
+.lg{color:var(--ok);font-weight:700}.lw{color:#d97706;font-weight:700}
+.sg{border-left:5px solid var(--ac2)!important}
 .rc .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .rc .st{font-size:20px;font-weight:800}
 .rc .mt{color:var(--mut);font-size:14px}
 .rc .ln{font-size:15px;margin-top:4px}
 .rc .ln b{font-size:16px}
 .tag{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:1px}
-.tag.far{background:var(--ac);color:#fff}
-.tag.tight{background:#f5c04a;color:#3a2a00}
+.tag.far{background:var(--co);color:#fff}
+.tag.same{background:light-dark(#dff3ff,#123a55);color:var(--ac)}
+.tag.chg{background:var(--sand);color:light-dark(#9a5a00,#ffcf8a)}
+.tag.ok{background:light-dark(#e2f7ea,#143823);color:light-dark(#18794a,#7be0a6)}
+.tag.bad{background:light-dark(#ffe6e3,#4a1915);color:light-dark(#c0392b,#ff9b8f)}
+.tag.tight{background:light-dark(#fff1d6,#3d2a08);color:light-dark(#a05a00,#ffc46b)}
 .legs{margin:10px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);font-size:15px}
 .legs div{padding:3px 0}
 .legs .w{font-size:14px}
@@ -91,7 +141,7 @@ h2{font-size:20px;margin:22px 0 8px;letter-spacing:-.01em}
 .sg .alt button.on{border-color:var(--ac2);background:var(--card)}
 .stay{margin:0 0 0 18px;border-left:3px dotted var(--ac2);padding:10px 0 10px 14px;font-size:15px;color:var(--mut)}
 .stay.nt{border-left-style:solid}
-.fin{background:var(--ac);color:#fff;border-radius:12px;padding:14px;margin-top:12px;font-weight:700;font-size:18px}
+.fin{background:linear-gradient(120deg,#0a5ea8,#14b0a6);color:#fff;border-radius:12px;padding:14px;margin-top:12px;font-weight:700;font-size:18px}
 /* sheets */
 .sh{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sh .pn{background:var(--bg);width:100%;max-width:640px;max-height:86vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px)}
@@ -118,33 +168,37 @@ h2{font-size:20px;margin:22px 0 8px;letter-spacing:-.01em}
 </head>
 <body>
 <header>
-  <h1>火車旅行</h1>
+  <div class="hd"><h1>火車旅行</h1><button type="button" class="info" id="info" aria-label="說明" aria-expanded="false" aria-controls="tip"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="6.1" r="1.25" fill="currentColor"/><rect x="8.9" y="8.6" width="2.2" height="6.2" rx="1.1" fill="currentColor"/></svg><i class="dot" id="dot" hidden></i></button></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-rt" aria-selected="true" aria-controls="p-rt">來回</button>
     <button role="tab" id="tab-lp" aria-selected="false" aria-controls="p-lp">環島</button>
   </div>
+  <div class="tip" id="tip" role="dialog" aria-label="說明" hidden>
+    <h4>來回怎麼用</h4><p>選上車站 A、下車站 B，再點你搭的那班車。網頁會算出悠遊卡最晚幾點要在 B 出站，列出可以繼續往前坐到哪一站，再搭回來 B 出站。</p>
+    <h4>悠遊卡規則</h4><p>不同站進出，依 A 到 B 的里程：70 公里內 3 小時、70–200 公里 8 小時、200 公里以上 12 小時，要在時限內出站。自強3000、普悠瑪、太魯閣和觀光列車不能刷悠遊卡，預設不列；要搭的話，在「更多設定」勾「包含對號列車」。</p>
+    <h4>資料來源</h4><p>時刻表來自 TDX，和「台鐵最快轉乘」共用同一份快取，只存在這支手機的瀏覽器裡。</p>
+    <div id="st" class="stat"><span id="stt"></span></div>
+  </div>
 </header>
 <main>
-  <div id="st" class="stat" hidden><span id="stt"></span></div>
 
   <!-- ================= 來回 ================= -->
   <section id="p-rt" role="tabpanel">
     <div class="grid">
-      <label class="f">乘車日期<input class="in" id="rd" type="date"></label>
-      <label class="f">列出幾點後的車<input class="in" id="rf" type="time"></label>
       <label class="f">上車站 A<button type="button" class="in" id="rA"></button></label>
-      <label class="f">下車站 B<button type="button" class="in" id="rB"></button></label>
-    </div>
-    <div class="grid" style="margin-top:10px">
       <label class="f">提早進站<select class="in" id="rLead"></select></label>
-      <label class="f">到 B 走到閘門<select class="in" id="rBuf"></select></label>
-      <label class="f">換車緩衝<select class="in" id="rXf"></select></label>
-      <label class="f">出站時限<select class="in" id="rLim">
-        <option value="auto">依里程自動</option><option value="180">3 小時（70 公里內）</option><option value="480">8 小時（70–200 公里）</option><option value="720">12 小時（200 公里以上）</option></select></label>
-      <label class="f full">幾點前要回到 B（選填）
-        <span class="row"><input class="in" id="rDl" type="time" style="flex:1"><button type="button" class="btn sm" id="rDlx">清除</button></span></label>
+      <label class="f">下車站 B<button type="button" class="in" id="rB"></button></label>
+      <label class="f">幾點後的車<span class="in tw"><span class="tv" id="rfv"></span><input type="time" id="rf" aria-label="幾點後的車"></span></label>
     </div>
-    <div class="opts"><label><input type="checkbox" id="rRsv">包含對號列車（自強3000、普悠瑪、太魯閣，不能刷悠遊卡）</label></div>
+    <details class="more" id="rMore"><summary><span class="mt1">⚙ 更多設定</span><span class="ms" id="rMs"></span></summary>
+      <div class="grid">
+        <label class="f">到 B 走到閘門<select class="in" id="rBuf"></select></label>
+        <label class="f">換車緩衝<select class="in" id="rXf"></select></label>
+        <label class="f">出站時限<select class="in" id="rLim"><option value="auto">依里程自動</option><option value="180">3 小時</option><option value="480">8 小時</option><option value="720">12 小時</option></select></label>
+        <label class="f">幾點前要回到 B<span class="row" style="flex-wrap:nowrap"><span class="in tw" style="flex:1"><span class="tv" id="rDlv"></span><input type="time" id="rDl" aria-label="幾點前要回到 B"></span><button type="button" class="btn sm" id="rDlx" aria-label="清除回到時間">×</button></span></label>
+      </div>
+      <label class="ck"><input type="checkbox" id="rRsv">包含對號列車</label>
+    </details>
     <div id="rTrains"></div>
     <div id="rOut"></div>
   </section>
@@ -173,7 +227,6 @@ h2{font-size:20px;margin:22px 0 8px;letter-spacing:-.01em}
     <div class="row" style="margin-top:12px"><button type="button" class="btn pri" id="lGo" style="flex:1">排行程</button></div>
     <div id="lOut"></div>
   </section>
-  <p class="foot">時刻表來自 TDX，和「台鐵最快轉乘」共用同一份快取。只存在這支手機的瀏覽器裡。</p>
 </main>
 
 <div class="sh" id="pk" hidden><div class="pn" role="dialog" aria-modal="true" aria-labelledby="pkt">
@@ -305,20 +358,24 @@ const load=date=>PEND[date]||(PEND[date]=getData(date).catch(e=>({db:null,kind:'
 
 // ---------- status line (one or more dates)
 function status(rs){
-  const el=$('st'),t=$('stt');
-  if(!rs){el.hidden=true;return}
-  el.hidden=false;
+  const el=$('st'),t=$('stt'),dot=$('dot');
+  if(!rs){t.textContent='';el.className='stat';dot.hidden=true;return}
   if(rs==='ld'){el.className='stat';t.textContent='正在下載時刻表…';return}
   const bad=rs.filter(r=>r.kind==='none'),gen=rs.filter(r=>r.kind==='gen'),old=rs.filter(r=>r.kind==='old');
   el.className='stat '+(bad.length?'bad':gen.length?'bk':old.length?'old':'ok');
+  dot.hidden=!(bad.length||gen.length||old.length);
   const ds=rs.map(r=>md(r.date)).join('、');
   let main,why='';
   if(bad.length){main='無法取得 '+bad.map(r=>md(r.date)).join('、')+' 時刻表';why=bad[0].why}
-  else if(gen.length){main='定期時刻表（備用）· 未包含臨時停駛與加開';why=gen.map(r=>md(r.date)).join('、')+' 當日時刻表抓不到：'+gen[0].why}
+  else if(gen.length){main='改用定期時刻表（備用）· 未包含臨時停駛與加開';why=gen.map(r=>md(r.date)).join('、')+' 當日時刻表抓不到：'+gen[0].why}
   else if(old.length){main='使用先前下載的 '+old.map(r=>md(r.date)).join('、')+' 當日時刻表，可能不是最新';why=old[0].why}
-  else main=ds+' 當日時刻表 · '+hm(Math.min(...rs.map(r=>r.at)))+' 更新';
+  else main='時刻表：'+ds+' 當日時刻表 · '+hm(Math.min(...rs.map(r=>r.at)))+' 更新';
   t.innerHTML=esc(main)+(why?`<span class="why">${esc(why)}</span>`:'');
 }
+function tipShow(on){$('tip').hidden=!on;$('info').setAttribute('aria-expanded',on)}
+$('info').onclick=e=>{e.stopPropagation();tipShow($('tip').hidden)};
+document.addEventListener('click',e=>{if(!$('tip').hidden&&!e.target.closest('#tip,#info'))tipShow(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tip').hidden)tipShow(false)});
 
 // ================= train types =================
 const RSV=/3000|普悠瑪|太魯閣|觀光|團體|專開|郵輪|騰雲/;
@@ -453,30 +510,34 @@ $('pkq').addEventListener('input',pkDraw);
 const stBtn=(el,v,ph)=>{el.textContent=v||ph;el.classList.toggle('empty',!v)};
 
 // ================= 來回 =================
-let rtSel=null,rtSeq=0;
+let rtSel=null,rtSeq=0,rtAll=false;
 function rtUI(){stBtn($('rA'),SET.A,'選擇上車站');stBtn($('rB'),SET.B,'選擇下車站')}
-$('rA').onclick=()=>pick('選擇上車站 A',SET.A,$('rA'),s=>{SET.A=s;save();rtSel=null;rtUI();rtLoad()});
-$('rB').onclick=()=>pick('選擇下車站 B',SET.B,$('rB'),s=>{SET.B=s;save();rtSel=null;rtUI();rtLoad()});
-$('rd').onchange=()=>{rtSel=null;rtLoad()};
-$('rf').onchange=()=>{rtSel=null;rtLoad()};
+// 24-hour display over the native time picker
+function tw(id,vid,empty){const i=$(id),v=$(vid);const f=()=>{v.textContent=i.value||empty;v.classList.toggle('em',!i.value)};
+  i.addEventListener('input',f);i.addEventListener('change',f);i.addEventListener('click',()=>{try{i.showPicker()}catch(e){}});f();return f}
+const rfShow=tw('rf','rfv','--:--'),dlShow=tw('rDl','rDlv','不限');
+function rtMs(){const dl=$('rDl').value;$('rMs').textContent=[`閘門 ${SET.buf} 分`,`換車 ${SET.xf} 分`,SET.lim==='auto'?'時限自動':`時限 ${SET.lim/60} 小時`,dl?`${dl} 前回到 B`:'',SET.rtRsv?'含對號':''].filter(Boolean).join('・')}
+$('rA').onclick=()=>pick('選擇上車站 A',SET.A,$('rA'),s=>{SET.A=s;save();rtSel=null;rtAll=false;rtUI();rtLoad()});
+$('rB').onclick=()=>pick('選擇下車站 B',SET.B,$('rB'),s=>{SET.B=s;save();rtSel=null;rtAll=false;rtUI();rtLoad()});
+$('rf').addEventListener('change',()=>{rtSel=null;rtAll=false;rtLoad()});
 $('rLead').onchange=()=>{SET.lead=+$('rLead').value;save();rtCompute()};
-$('rBuf').onchange=()=>{SET.buf=+$('rBuf').value;save();rtCompute()};
-$('rXf').onchange=()=>{SET.xf=+$('rXf').value;$('lXf').value=SET.xf;save();rtCompute()};
-$('rLim').onchange=()=>{SET.lim=$('rLim').value;save();rtCompute()};
-$('rDl').onchange=()=>rtCompute();
-$('rDlx').onclick=()=>{$('rDl').value='';rtCompute()};
-$('rRsv').onchange=()=>{SET.rtRsv=$('rRsv').checked;save();rtLoad()};
+$('rBuf').onchange=()=>{SET.buf=+$('rBuf').value;save();rtMs();rtCompute()};
+$('rXf').onchange=()=>{SET.xf=+$('rXf').value;$('lXf').value=SET.xf;save();rtMs();rtCompute()};
+$('rLim').onchange=()=>{SET.lim=$('rLim').value;save();rtMs();rtCompute()};
+$('rDl').addEventListener('change',()=>{rtMs();rtCompute()});
+$('rDlx').onclick=()=>{$('rDl').value='';dlShow();rtMs();rtCompute()};
+$('rRsv').onchange=()=>{SET.rtRsv=$('rRsv').checked;save();rtMs();rtLoad()};
 let RT=null;
 async function rtLoad(){
   const my=++rtSeq;
-  if(!SET.A||!SET.B){$('rTrains').innerHTML='';$('rOut').innerHTML='<div class="empty-msg">先選上車站 A 和下車站 B，再點你搭的那班車。</div>';status(null);return}
+  if(!SET.A||!SET.B){$('rTrains').innerHTML='';$('rOut').innerHTML='<div class="empty-msg">先選上車站 A 和下車站 B，再點你搭的那班車。</div>';return}
   if(norm(SET.A)===norm(SET.B)){$('rTrains').innerHTML='';$('rOut').innerHTML='<div class="empty-msg">A 和 B 不能是同一站。</div>';return}
-  const date=$('rd').value||todayS();cleanup();
-  status('ld');
+  const date=todayS();cleanup();
+  status('ld');if(!RT)$('rOut').innerHTML='<div class="empty-msg">正在下載時刻表…</div>';
   const [r,e]=await Promise.all([load(date),mileage()]);
   if(my!==rtSeq)return;
   status([r]);
-  if(!r.db){RT=null;$('rTrains').innerHTML='';$('rOut').innerHTML='';return}
+  if(!r.db){RT=null;$('rTrains').innerHTML='';$('rOut').innerHTML=`<div class="empty-msg warn">無法取得今天的時刻表：${esc(r.why||'')}</div>`;return}
   const G=graph(r.db,date,SET.rtRsv),a=G.idx(SET.A),b=G.idx(SET.B);
   if(a<0||b<0){RT=null;$('rTrains').innerHTML='';$('rOut').innerHTML=`<div class="empty-msg">時刻表找不到「${esc(a<0?SET.A:SET.B)}」。</div>`;return}
   const from=pt($('rf').value)??0,list=[];
@@ -486,53 +547,102 @@ async function rtLoad(){
   const L=list.slice(0,40);
   if(rtSel==null||!L.some(x=>x.ti===rtSel))rtSel=L.length?L[0].ti:null;
   RT={G,a,b,L,e,date};
-  $('rTrains').innerHTML=`<h2>你搭的車（${esc(SET.A)} → ${esc(SET.B)}）</h2>`+(L.length?`<div class="tl" id="rTl">${L.map(x=>`<button type="button" data-ti="${x.ti}" class="${x.ti===rtSel?'on':''}"><span class="t n">${fm(x.dep)} → ${fm(x.arr)}</span>${chip(G,x)}</button>`).join('')}</div>`
-    :`<div class="empty-msg">${fm(from)} 之後沒有 ${esc(SET.A)} 直達 ${esc(SET.B)} 的車。${SET.rtRsv?'':'可以試試勾「包含對號列車」。'}</div>`);
-  const on=$('rTl')&&$('rTl').querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});
-  rtCompute();
+  rtTrains();rtCompute();
 }
-$('rTrains').addEventListener('click',e=>{const b=e.target.closest('button[data-ti]');if(!b)return;rtSel=+b.dataset.ti;$('rTl').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));rtCompute()});
+function rtTrains(){
+  const {G,L}=RT,si=L.findIndex(x=>x.ti===rtSel);if(si>=4)rtAll=true;
+  const show=rtAll?L:L.slice(0,4);
+  $('rTrains').innerHTML=`<h2>你搭的車</h2>`+(L.length?`<div class="tl short" id="rTl">${show.map(x=>`<button type="button" data-ti="${x.ti}" class="${x.ti===rtSel?'on':''}"><span class="t n">${fm(x.dep)} → ${fm(x.arr)}</span>${chip(G,x)}</button>`).join('')}</div>`+
+    (L.length>4&&!rtAll?`<button type="button" class="btn sm mtr" id="rAll">更多班次（還有 ${L.length-4} 班）</button>`:'')
+    :`<div class="empty-msg">${fm(pt($('rf').value)??0)} 之後沒有 ${esc(SET.A)} 直達 ${esc(SET.B)} 的車。${SET.rtRsv?'':'可以在「更多設定」勾「包含對號列車」試試。'}</div>`);
+}
+$('rTrains').addEventListener('click',e=>{
+  if(e.target.closest('#rAll')){rtAll=true;rtTrains();return}
+  const b=e.target.closest('button[data-ti]');if(!b)return;rtSel=+b.dataset.ti;$('rTl').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));rtCompute()});
+// ---------- gantt (same idea as 台鐵最快轉乘: each row = a text line, then its bar; widths follow time)
+function gantt(rows){return `<div class="gt"><div class="gg">${rows.map(r=>`<div class="gr" data-d="${Math.max(0,r.d)}" data-min="${r.min||14}"><div class="gl"><span>${r.label}</span></div><div class="gk">${r.bar}</div></div>`).join('')}</div></div>`}
+function layoutGantt(root){
+  root.querySelectorAll('.gg').forEach(g=>{
+    const W=g.clientWidth;if(!W)return;
+    const rows=[...g.querySelectorAll('.gr')],d=rows.map(r=>+r.dataset.d),mn=rows.map(r=>+r.dataset.min);
+    const fixed=new Array(rows.length).fill(false);let w=[];
+    for(let k=0;k<=rows.length;k++){
+      const free=W-mn.reduce((a,m,i)=>a+(fixed[i]?m:0),0),tot=d.reduce((a,x,i)=>a+(fixed[i]?0:x),0)||1;
+      w=d.map((x,i)=>fixed[i]?mn[i]:x/tot*free);
+      let ch=false;w.forEach((x,i)=>{if(!fixed[i]&&x<mn[i]){fixed[i]=true;ch=true}});if(!ch)break;
+    }
+    const sum=w.reduce((a,b)=>a+b,0),sc=sum>W?W/sum:1;let x=0;
+    rows.forEach((r,i)=>{const L=x/W*100,E=(x+w[i]*sc)/W*100;x+=w[i]*sc;
+      const lab=r.querySelector('.gl'),bar=r.querySelector('.gk>i');
+      lab.style.cssText=L<50?`padding-left:${L.toFixed(2)}%`:`justify-content:flex-end;text-align:right;padding-right:${(100-E).toFixed(2)}%`;
+      bar.style.left=L.toFixed(2)+'%';bar.style.width=(E-L).toFixed(2)+'%'});
+  });
+}
+let gro=null;
+const rideRow=(G,l,pre)=>{const t=G.db.tr[l.ti];return {d:l.arr-l.dep,min:String(t.no).length*9+16,label:`${pre||''}<span class="chip" style="background:${col(t.ty)};font-size:12px">${esc(sty(t.ty))}</span><b>${esc(G.db.st[l.from])}</b><span class="tm">（${fm(l.dep)}）</span> → <b>${esc(G.db.st[l.to])}</b><span class="tm">（${fm(l.arr)}）</span>`,bar:`<i class="gb" style="background:${col(t.ty)}" title="${esc(sty(t.ty))} ${esc(t.no)}">${esc(t.no)}</i>`}};
+const waitRow=(d,label)=>({d,min:14,label,bar:'<i class="gw"></i>'});
+function legRows(G,L,contFirst){const o=[];L.forEach((l,i)=>{if(i)o.push(waitRow(l.dep-L[i-1].arr,`<b>${esc(G.db.st[l.from])}</b> 換車<span class="tm">（${l.dep-L[i-1].arr} 分）</span>`));o.push(rideRow(G,l,contFirst&&!i?'續坐 ':''))});return o}
+// hop counts along the line (unweighted), for "多坐 N 站"
+function hopsFrom(e,src){const adj={};for(const [a,b] of e){(adj[a]||(adj[a]=[])).push(b);(adj[b]||(adj[b]=[])).push(a)}const H={[src]:0},Q=[src];while(Q.length){const u=Q.shift();for(const v of adj[u]||[])if(H[v]==null){H[v]=H[u]+1;Q.push(v)}}return H}
 let rtOpen=-1;
 function rtCompute(){
   if(!RT||rtSel==null){if(RT)$('rOut').innerHTML='';return}
   const {G,a,b,L,e}=RT,x=L.find(v=>v.ti===rtSel);if(!x)return;
-  const lead=SET.lead,buf=SET.buf,xf=SET.xf;
-  const entry=x.dep-lead;
-  let km=null;if(e){const D=distFrom(e,G.db.st[a]);if(D[G.db.st[b]]!=null)km=D[G.db.st[b]]}
-  let lim,limTxt;
-  if(SET.lim!=='auto'){lim=+SET.lim;limTxt=(lim/60)+' 小時（手動）'}
-  else if(km!=null){lim=km<=70?180:km<=200?480:720;limTxt=`約 ${Math.round(km)} 公里 → ${lim/60} 小時`}
-  else{lim=180;limTxt='3 小時（里程資料抓不到，先用最保守的）'}
+  const buf=SET.buf,xf=SET.xf,entry=x.dep-SET.lead,An=G.db.st[a],Bn=G.db.st[b];
+  const DA=e?distFrom(e,An):null,DB_=e?distFrom(e,Bn):null,HB=e?hopsFrom(e,Bn):null;
+  const km=DA&&DA[Bn]!=null?DA[Bn]:null;
+  let lim,fall=false;
+  if(SET.lim!=='auto')lim=+SET.lim;else if(km!=null)lim=km<=70?180:km<=200?480:720;else{lim=180;fall=true}
   const exitBy=entry+lim,dl=pt($('rDl').value);
-  const latest=Math.min(exitBy-buf,dl!=null?(dl<entry-60?dl+1440:dl):INF);
-  const latestWhy=dl!=null&&dl<=exitBy-buf?'你設的回到時間':'出站時限扣掉走到閘門';
-  let html=`<div class="sum"><div><span class="k">進站</span> <b class="n">${fm(entry)}</b>　<span class="k">${esc(SET.A)} 開車</span> <b class="n">${fm(x.dep)}</b>　<span class="k">到 ${esc(SET.B)}</span> <b class="n">${fm(x.arr)}</b></div>
-   <div><span class="k">出站時限</span> ${esc(limTxt)}，最晚 <b class="n">${fm(exitBy)}</b> 要在 ${esc(SET.B)} 出站</div>
-   <div><span class="k">最晚回到 ${esc(SET.B)}</span> <b class="n">${fm(latest)}</b>（${latestWhy}）</div></div>`;
-  if(latest<x.arr){$('rOut').innerHTML=html+'<div class="empty-msg warn">這班車到 '+esc(SET.B)+' 就已經超過時限了。</div>';return}
-  // ride on from B (still on the train), find every station X you can reach and still get back to B in time
+  const dlT=dl!=null?(dl<entry-60?dl+1440:dl):INF;
+  const latest=Math.min(exitBy-buf,dlT),byUser=dlT<=exitBy-buf;
+  const t=G.db.tr[x.ti];
+  const sumRows=[waitRow(x.dep-entry,`<b>${esc(An)}</b> 進站<span class="tm">（${fm(entry)}）</span>・候車 ${x.dep-entry} 分`),
+    rideRow(G,{ti:x.ti,from:a,to:b,dep:x.dep,arr:x.arr}),
+    {d:Math.max(latest-x.arr,0),min:40,label:latest>x.arr?`到 ${esc(Bn)} 後還能多坐 <b>${dur(latest-x.arr)}</b>・最晚 <b>${fm(latest)}</b> 回到 ${esc(Bn)}`:`<span class="warn">到 ${esc(Bn)} 就已經沒有時間了</span>`,bar:'<i class="gf"></i>'}];
+  let html=`<div class="sum">${gantt(sumRows)}<div class="lead" style="margin:2px 0 0">${byUser?`照你設的 ${fm(dlT)} 前回到 ${esc(Bn)}`:`悠遊卡最晚 <b class="n">${fm(exitBy)}</b> 要在 ${esc(Bn)} 出站（${lim/60} 小時${SET.lim==='auto'&&km!=null?'，約 '+Math.round(km)+' 公里':''}）`}${fall?'<br><span class="warn">里程資料抓不到，先用最保守的 3 小時。</span>':''}</div></div>`;
+  if(latest<=x.arr){$('rOut').innerHTML=html;layoutGantt($('rOut'));return}
+  // keep going forward from B (still on the train, or change to another train in the same direction), then come back to B in time
   const F=ea(G,b,x.arr,x.ti,xf,latest);
-  let DB_=null;if(e)DB_=distFrom(e,G.db.st[b]);
+  const fwd=X=>{const n=G.db.st[X];
+    if(DA&&DB_&&DA[n]!=null&&DB_[n]!=null&&DA[Bn]!=null)return DB_[n]>0.5&&Math.abs(DA[n]-(DA[Bn]+DB_[n]))<1;
+    return null};
   const res=[];
   for(let X=0;X<G.N;X++){
-    if(X===b||F.S[X]>=latest)continue;
-    const out=path(F,X);if(!out)continue;
+    if(X===b||X===a||F.S[X]>=latest)continue;
+    const out0=path(F,X);if(!out0)continue;const out=merge(out0);
+    let ok=fwd(X);
+    if(ok==null)ok=out.every(l=>G.db.tr[l.ti].dir==null||G.db.tr[l.ti].dir===t.dir);
+    if(!ok)continue;
     const R=ea(G,X,F.S[X]+xf,null,xf,latest);if(R.S[b]>latest)continue;
     const back=path(R,b);if(!back)continue;
-    const nm=G.db.st[X],km2=DB_&&DB_[nm]!=null?DB_[nm]:null;
-    res.push({X,nm,out:merge(out),back,arrX:F.S[X],retB:R.S[b],km:km2,score:km2!=null?km2:(F.S[X]-x.arr)});
+    const same=out.length===1&&out[0].cont;
+    const nm=G.db.st[X];
+    let hop=HB&&HB[nm]!=null?HB[nm]:null;
+    if(hop==null){hop=0;for(const l of out){const s=G.db.tr[l.ti].s;const i0=s.findIndex(q=>q[0]===l.from),i1=s.findIndex((q,i)=>i>i0&&q[0]===l.to);hop+=Math.max(0,i1-i0)}}
+    // backup: if you miss the first return train, is there another one in time?
+    const R2=ea(G,X,back[0].dep+1,null,xf,latest),bk=R2.S[b]<=latest?path(R2,b):null;
+    res.push({X,nm,out,back,same,hop,bk,bkArr:bk?R2.S[b]:null,arrX:F.S[X],retB:R.S[b],score:DB_&&DB_[nm]!=null?DB_[nm]:hop});
   }
   res.sort((p,q)=>q.score-p.score||q.arrX-p.arrX);
   const top=res.slice(0,25);
-  if(!top.length){$('rOut').innerHTML=html+`<div class="empty-msg">在時限內沒辦法再往下坐再回來，到 ${esc(SET.B)} 就下車吧。</div>`;return}
+  if(!top.length){$('rOut').innerHTML=html+`<div class="empty-msg">時間內沒辦法再往前坐又回得來，到 ${esc(Bn)} 就下車吧。</div>`;layoutGantt($('rOut'));return}
   if(rtOpen>=top.length)rtOpen=-1;
-  html+=`<h2>可以坐到這些站再折返</h2><p class="lead">由遠到近排，共 ${res.length} 站可行${res.length>25?'，列出最遠的 25 站':''}。點一列看怎麼搭。</p><div class="res" id="rRes">`+
-  top.map((r,i)=>{const wait=r.back[0].dep-r.arrX,left=exitBy-(r.retB+buf);
-    return `<div class="rc${i===rtOpen?' open':''}" data-i="${i}" tabindex="0" role="button" aria-expanded="${i===rtOpen}">
-    <div class="top"><span class="st">${esc(r.nm)}${i===0?'<span class="tag far">最遠</span>':''}</span><span class="mt">${r.km!=null?'離 '+esc(SET.B)+' 約 '+Math.round(r.km)+' 公里':''}</span></div>
-    <div class="ln n">到 ${fm(r.arrX)}・等 ${wait} 分・回到 ${esc(SET.B)} <b>${fm(r.retB)}</b>・出站剩 <b>${left}</b> 分${left<10?'<span class="tag tight">很趕</span>':''}</div>
-    ${i===rtOpen?`<div class="legs"><div class="w">去程</div>${legsHTML(G,r.out,true)}<div class="w">在 ${esc(r.nm)} 等 ${wait} 分，換回程</div>${legsHTML(G,r.back,false)}<div class="w">${fm(r.retB)} 到 ${esc(SET.B)}，${buf} 分鐘走到閘門，${fm(r.retB+buf)} 出站（時限 ${fm(exitBy)}）</div></div>`:''}</div>`}).join('')+'</div>';
-  $('rOut').innerHTML=html;
+  html+=`<h2>可以坐到這些站再折返</h2><p class="lead">由遠到近，共 ${res.length} 站${res.length>25?'，列出最遠的 25 站':''}。點一列看甘特圖。</p><div class="res" id="rRes">`+
+  top.map((r,i)=>{
+    const wait=r.back[0].dep-r.arrX,exitAt=r.retB+buf,left=exitBy-exitAt,tight=wait<5;
+    const rows=[...legRows(G,r.out,true),waitRow(wait,`<b>${esc(r.nm)}</b> 折返候車<span class="tm">（${wait} 分）</span>`),...legRows(G,r.back,false),
+      {d:buf,min:14,label:`走到閘門 ${buf} 分・<b>${fm(exitAt)}</b> 出站`,bar:'<i class="gx"></i>'}];
+    if(left>0)rows.push({d:left,min:30,label:`離出站時限還有 <b>${left}</b> 分（${fm(exitBy)}）`,bar:'<i class="gf"></i>'});
+    const bt=G.db.tr[r.back[0].ti],bkTxt=r.bk?`<div class="bk ok">✓ 備案：錯過 ${fm(r.back[0].dep)} 這班，可搭 ${fm(r.bk[0].dep)} ${esc(tname(G,r.bk[0].ti))}，${fm(r.bkArr)} 回到 ${esc(Bn)}，來得及出站。</div>`
+      :`<div class="bk bad">⚠ 錯過 ${fm(r.back[0].dep)} 的 ${esc(sty(bt.ty))} ${esc(bt.no)}，就趕不上出站時限。</div>`;
+    return `<div class="rc${i===rtOpen?' open':''}${i===0?' far':''}" data-i="${i}" tabindex="0" role="button" aria-expanded="${i===rtOpen}">
+    <div class="top"><span class="nm"><span class="st">${esc(r.nm)}</span><span class="hop">多坐 ${r.hop} 站</span><span class="tag ${r.same?'same':'chg'}">${r.same?'同車':'換車'}</span>${i===0?'<span class="tag far">最遠</span>':''}</span>
+      <span class="rt">${r.bk?'<span class="tag ok">✓ 有備案</span>':'<span class="tag bad">⚠ 沒備案</span>'}${tight?'<span class="tag tight">轉車緊</span>':''}</span></div>
+    <div class="ln n">折返等 ${wait} 分・<b>${fm(r.retB)}</b> 回到 ${esc(Bn)}・出站剩 <span class="${left<10?'lw':'lg'}">${left} 分</span></div>
+    ${i===rtOpen?`<div class="legs">${gantt(rows)}${bkTxt}</div>`:''}</div>`}).join('')+'</div>';
+  $('rOut').innerHTML=html;layoutGantt($('rOut'));
+  if(!gro&&window.ResizeObserver){gro=new ResizeObserver(()=>layoutGantt($('rOut')));gro.observe($('rOut'))}
 }
 $('rOut').addEventListener('click',e=>{const c=e.target.closest('.rc');if(!c)return;const i=+c.dataset.i;rtOpen=rtOpen===i?-1:i;rtCompute();const n=$('rOut').querySelector(`.rc[data-i="${i}"]`);if(n)n.focus({preventScroll:true})});
 $('rOut').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.rc')){e.preventDefault();e.target.click()}});
@@ -668,7 +778,7 @@ $('svl').addEventListener('click',e=>{
 });
 
 // ================= start =================
-$('rd').value=todayS();$('rd').min=todayS();$('rf').value=nowHM();
+$('rf').value=nowHM();rfShow();rtMs();
 $('ld').value=todayS();$('ld').min=todayS();$('lt').value=SET.lt||'08:00';
 rtUI();lpUI();
 tab(SET.tab==='lp'?'lp':'rt');
