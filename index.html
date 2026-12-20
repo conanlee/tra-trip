@@ -6,8 +6,9 @@
   - 坐火車「旅行」用，和趕車用的「台鐵最快轉乘」(tra-fast) 刻意分開，不要合併。
   - 延伸旅程（原本叫來回）：悠遊卡 A→B，到 B 不下車、繼續往前多坐再折返回 B，在出站時限內出站。只查當天、只列往前方向，
     標同車/換車、有沒有備案（誤點風險），最晚算到末班車回到 B。對號列車預設排除。
-  - 環島旅行：停留站＋停留時間或過夜；每段只排直達車、車種每段分開勾；排不出來時紅色提示直達最晚幾點上車、
-    或最晚幾點到哪站轉乘（建議加成停留站）；方向自動判斷；存行程只存站、停留和車種，不存班次，載入時重查。
+  - 自由行程（原本叫環島）：一個出發站，接著一直加下一站，最後一站就是終點（要回原地就把它加成最後一站）。
+    每站設停留或過夜；每段只排直達車、車種每段分開勾；排不出來時紅色提示直達最晚幾點上車、
+    或最晚幾點到哪站轉乘（建議加成一站）；存行程只存站、停留和車種，不存班次，載入時重查。
   - 畫面要簡潔，次要資訊收起來；時間 24 小時制；甘特圖樣式以台鐵最快轉乘為準。
   - 時刻表快取（localStorage 的 tra-day:日期、tra-gen）和台鐵最快轉乘共用，改格式兩邊都要改。
 -->
@@ -176,8 +177,7 @@ h2{font-size:20px;margin:22px 0 8px;letter-spacing:-.01em}
 .tyc:has(input:checked){border-color:var(--ac);background:light-dark(#e3f1fb,#15324a);font-weight:700}
 .tyc:has(input:checked) i{opacity:1}
 .tyc:has(input:focus-visible){outline:2px solid var(--ac)}
-.sp.ret{background:light-dark(#f3f8f4,#13261c)}
-.sp.ret .rh{font-weight:700}
+.endt{align-self:center;justify-self:start;font-weight:700;color:var(--co);font-size:15px;padding:0 6px}
 .sp.bad{box-shadow:inset 0 0 0 2px var(--warn)}
 .sp.bad select{border:2px solid var(--warn);color:var(--warn);font-weight:700}
 .tw.nt{font-size:16px;min-height:42px;width:auto;flex:0 0 120px}
@@ -218,12 +218,12 @@ h2{font-size:20px;margin:22px 0 8px;letter-spacing:-.01em}
   <div class="hd"><h1>火車旅行</h1><button type="button" class="info" id="info" aria-label="說明" aria-expanded="false" aria-controls="tip"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="6.1" r="1.25" fill="currentColor"/><rect x="8.9" y="8.6" width="2.2" height="6.2" rx="1.1" fill="currentColor"/></svg><i class="dot" id="dot" hidden></i></button></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-rt" aria-selected="true" aria-controls="p-rt">延伸旅程</button>
-    <button role="tab" id="tab-lp" aria-selected="false" aria-controls="p-lp">環島旅行</button>
+    <button role="tab" id="tab-lp" aria-selected="false" aria-controls="p-lp">自由行程</button>
   </div>
   <div class="tip" id="tip" role="dialog" aria-label="說明" hidden>
     <div data-tip="rt"><h4>延伸旅程怎麼用</h4><p>選上車站 A、下車站 B，再點你搭的那班車。網頁會算出悠遊卡最晚幾點要在 B 出站，列出可以繼續往前坐到哪一站，再搭回來 B 出站。</p>
     <h4>悠遊卡規則</h4><p>不同站進出，依 A 到 B 的里程：70 公里內 3 小時、70–200 公里 8 小時、200 公里以上 12 小時，要在時限內出站。自強3000、普悠瑪、太魯閣和觀光列車不能刷悠遊卡，預設不列；要搭的話，在「更多設定」勾「包含對號列車」。</p></div>
-    <div data-tip="lp" hidden><h4>環島旅行怎麼用</h4><p>設出發／回到的站和出發時間，照順序加停留站，每站設停留多久，或選過夜並設隔天幾點後出發。每一段只排直達車，車種可以每段分開勾；新加的停留站會帶入「預設車種」。方向會依停留站自動判斷，判斷不出來才會請你選。</p><p style="margin-top:6px">排不出來的那一段會變紅，並告訴你直達最晚幾點要上車，或最晚幾點搭到哪一站轉乘（可以一鍵把那站加成停留站）；停留太久的那一站也會標紅。</p><p style="margin-top:6px">☆ 存行程，旁邊的圖示看存過的行程。存的只有站、停留和車種，載入時用當天時刻表重新排。</p></div>
+    <div data-tip="lp" hidden><h4>自由行程怎麼用</h4><p>填出發站和出發時間，再按「＋ 下一站」照順序一直加，最後一站就是終點；要回原地，就把出發站加成最後一站（例如 台中 → 彰化 → 大甲 → 竹南 → 台中）。每站設停留多久，或選過夜並設隔天幾點後出發。每一段只排直達車，車種可以每段分開勾；新加的站會帶入「預設車種」。</p><p style="margin-top:6px">排不出來的那一段會變紅，並告訴你直達最晚幾點要上車，或最晚幾點搭到哪一站轉乘（可以一鍵把那站加進行程）；停留太久的那一站也會標紅。</p><p style="margin-top:6px">☆ 存行程，旁邊的圖示看存過的行程。存的只有站、停留和車種，載入時用當天時刻表重新排。</p></div>
     <h4>資料來源</h4><p>時刻表來自 TDX，和「台鐵最快轉乘」共用同一份快取，只存在這支手機的瀏覽器裡。</p>
     <div id="st" class="stat"><span id="stt"></span></div>
   </div>
@@ -256,15 +256,14 @@ h2{font-size:20px;margin:22px 0 8px;letter-spacing:-.01em}
     <div class="grid">
       <label class="f">出發日期<input class="in" id="ld" type="date"></label>
       <label class="f">出發時間（不早於）<span class="in tw"><span class="tv" id="ltv"></span><input type="time" id="lt" aria-label="出發時間"></span></label>
-      <label class="f">出發／回到<button type="button" class="in" id="lO"></button></label>
+      <label class="f">出發站<button type="button" class="in" id="lO"></button></label>
       <label class="f">換車緩衝<select class="in" id="lXf"></select></label>
     </div>
     <div class="tyrow"><span class="tyl">預設車種</span><span class="tys" id="lTy"></span></div>
-    <div class="opts" id="lDir" hidden><span class="lead" style="margin:0">方向</span><span class="seg2" role="group" aria-label="方向"><button type="button" id="dCcw">逆時針（先往南）</button><button type="button" id="dCw">順時針（先往北）</button></span></div>
-    <h2>停留站</h2>
+    <h2>路線</h2>
     <div class="stops" id="lStops"></div>
     <div class="row" style="flex-wrap:nowrap">
-      <button type="button" class="btn" id="lAdd" style="white-space:nowrap">＋ 停留站</button>
+      <button type="button" class="btn" id="lAdd" style="white-space:nowrap">＋ 下一站</button>
       <button type="button" class="btn pri" id="lGo" style="flex:1">排行程</button>
       <button type="button" class="ic" id="lSave" aria-label="存行程（加入我的最愛）" title="存行程"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
       <button type="button" class="ic" id="lMine" aria-label="我的行程" title="我的行程"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6.6l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="currentColor"/></svg></button>
@@ -705,13 +704,14 @@ function rtCompute(){
 $('rTrains').addEventListener('click',e=>{const c=e.target.closest('.rc');if(!c)return;const i=+c.dataset.i;rtOpen=rtOpen===i?-1:i;rtCompute();const n=$('rDet')&&$('rDet').querySelector(`.rc[data-i="${i}"]`);if(n)n.focus({preventScroll:true})});
 $('rTrains').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.rc')){e.preventDefault();e.target.click()}});
 
-// ================= 環島旅行 =================
+// ================= 自由行程（原本叫環島） =================
 // Design (user's rules, see DESIGN.md):
+// - one start station, then the user keeps adding the next station; the last one is the end (add the start
+//   again to come back). No round-the-island assumptions: no direction, no forced loop.
 // - each leg between two stops uses DIRECT trains only; we never split a leg into transfers by ourselves.
 // - if a leg can't be made, show it in red with two hints: the latest direct train, and the latest way via one
 //   transfer (suggesting that transfer station as a new stop). The stop whose stay is too long is marked red.
-// - train types are chosen per leg (each stop holds the types for the leg arriving at it; the last leg back has its own).
-// - direction (clockwise / counter-clockwise) is worked out from the stops; we only ask when it is ambiguous.
+// - train types are chosen per leg (each stop holds the types for the leg arriving at it).
 // - stays are at least the transfer buffer (換車緩衝, default 20 min, longer than 來回 because legs are long).
 const RING=[['基隆市','新北市','新北市(平溪/深澳線)','臺北市'],['宜蘭縣'],['花蓮縣'],['臺東縣'],['屏東縣'],['高雄市'],['臺南市'],['嘉義縣市'],['雲林縣'],['彰化縣','南投縣(集集線)'],['臺中市'],['苗栗縣'],['新竹縣市','新竹縣市(內灣/六家線)'],['桃園市']];
 const ringOf=n=>{const c=cityOf(n);return RING.findIndex(g=>g.includes(c))};
@@ -750,44 +750,34 @@ const STAY=[[0,'只轉車'],[30,'30 分'],[60,'1 小時'],[90,'1.5 小時'],[120
 const tyChips=(on,key)=>LCATS.map(([n,c])=>`<label class="tyc"><input type="checkbox" data-ty="${key}" value="${n}"${on.includes(n)?' checked':''}><i style="background:${c}"></i>${n}</label>`).join('');
 const fixTy=a=>Array.isArray(a)?a.filter(x=>ALLTY.includes(x)):ALLTY.slice();
 SET.lpTy=fixTy(SET.lpTy);
-let LP={stops:(Array.isArray(SET.stops)?SET.stops.filter(s=>s&&s.s):[]).map(p=>({...p,ty:fixTy(p.ty||SET.lpTy)})),retTy:fixTy(SET.retTy||SET.lpTy),picks:{},bad:null};
-const lpSave=()=>{SET.stops=LP.stops;SET.retTy=LP.retTy;save()};
-function autoDir(){
-  const pts=[SET.O,...LP.stops.filter(p=>p.s).map(p=>p.s),SET.O];
-  const tot=d=>{let s=0;for(let k=0;k+1<pts.length;k++)s+=steps(pts[k],pts[k+1],d);return s};
-  const cw=tot('cw'),ccw=tot('ccw');
-  if(cw===14&&ccw!==14)return {dir:'cw',amb:false,tot:14};
-  if(ccw===14&&cw!==14)return {dir:'ccw',amb:false,tot:14};
-  if(cw===ccw)return {dir:SET.dir,amb:true,tot:cw};
-  return cw<ccw?{dir:'cw',amb:false,tot:cw}:{dir:'ccw',amb:false,tot:ccw};
-}
+// older versions always added an implied leg back to the start; turn that into an explicit last stop
+const migrate=(O,stops,retTy)=>{const a=(Array.isArray(stops)?stops.filter(s=>s&&s.s):[]).map(p=>({...p,ty:fixTy(p.ty||SET.lpTy)}));if(a.length&&O)a.push({s:O,stay:0,next:'09:00',ty:fixTy(retTy||SET.lpTy)});return a};
+let LP={stops:SET.free?(Array.isArray(SET.stops)?SET.stops.filter(s=>s&&s.s):[]).map(p=>({...p,ty:fixTy(p.ty||SET.lpTy)})):migrate(SET.O,SET.stops,SET.retTy),picks:{},bad:null};
+SET.free=1;delete SET.retTy;
+const lpSave=()=>{SET.stops=LP.stops;save()};
+lpSave();
 function lpUI(){
   stBtn($('lO'),SET.O,'選擇出發站');
   $('lTy').innerHTML=tyChips(SET.lpTy,'def');
-  const ad=autoDir();$('lDir').hidden=!ad.amb;
-  $('dCcw').setAttribute('aria-pressed',SET.dir==='ccw');$('dCw').setAttribute('aria-pressed',SET.dir==='cw');
   const n=LP.stops.length;
   $('lStops').innerHTML=(n?LP.stops.map((p,i)=>`<div class="sp${LP.bad===i?' bad':''}" data-i="${i}">
     <div class="a"><button type="button" class="in st${p.s?'':' empty'}" data-act="st" aria-label="第 ${i+1} 站">${esc(p.s||'選擇車站')}</button>
-      <select class="in" data-act="stay" aria-label="停留">${STAY.map(([v,t])=>`<option value="${v}"${String(v)===String(p.stay)?' selected':''}>${t}</option>`).join('')}</select>
-      ${p.stay==='n'?`<div class="nx">隔天幾點後出發 <span class="in tw nt"><span class="tv">${esc(p.next||'09:00')}</span><input type="time" data-act="next" value="${esc(p.next||'09:00')}" aria-label="隔天幾點後出發"></span></div>`:''}</div>
+      ${i===n-1?'<span class="endt">終點</span>':`<select class="in" data-act="stay" aria-label="停留">${STAY.map(([v,t])=>`<option value="${v}"${String(v)===String(p.stay)?' selected':''}>${t}</option>`).join('')}</select>`}
+      ${p.stay==='n'&&i<n-1?`<div class="nx">隔天幾點後出發 <span class="in tw nt"><span class="tv">${esc(p.next||'09:00')}</span><input type="time" data-act="next" value="${esc(p.next||'09:00')}" aria-label="隔天幾點後出發"></span></div>`:''}</div>
     <div class="tyrow sm"><span class="tyl">搭到這站</span><span class="tys">${tyChips(p.ty,i)}</span></div>
     <div class="b"><button type="button" class="ib" data-act="up" aria-label="上移"${i?'':' disabled'}>↑</button><button type="button" class="ib" data-act="dn" aria-label="下移"${i<n-1?'':' disabled'}>↓</button><button type="button" class="ib" data-act="rm" aria-label="刪除">×</button></div></div>`).join('')
-   :'<div class="empty-msg">還沒有停留站。按「＋ 新增停留站」照順序加。</div>')+
-   `<div class="sp ret"><div class="rh">回到 ${esc(SET.O||'出發站')}</div><div class="tyrow sm"><span class="tyl">搭乘車種</span><span class="tys">${tyChips(LP.retTy,'ret')}</span></div></div>`;
+   :'<div class="empty-msg">按「＋ 下一站」照順序加，最後一站就是終點。要回原地，就把出發站加成最後一站。</div>');
 }
 const ltShow=tw('lt','ltv','--:--');
-$('lO').onclick=()=>pick('選擇出發／回到的站',SET.O,$('lO'),s=>{SET.O=s;save();LP.picks={};lpUI()});
-$('dCcw').onclick=()=>{SET.dir='ccw';save();LP.picks={};lpUI();if(lpLast)lpRun()};
-$('dCw').onclick=()=>{SET.dir='cw';save();LP.picks={};lpUI();if(lpLast)lpRun()};
+$('lO').onclick=()=>pick('選擇出發站',SET.O,$('lO'),s=>{SET.O=s;save();LP.picks={};lpUI()});
 $('lXf').onchange=()=>{SET.lxf=+$('lXf').value;save();if(lpLast)lpRun()};
 $('lt').addEventListener('change',()=>{SET.lt=$('lt').value;save();LP.picks={}});
 $('ld').onchange=()=>{LP.picks={}};
 $('lTy').addEventListener('change',()=>{SET.lpTy=[...$('lTy').querySelectorAll('input:checked')].map(i=>i.value);save()});
-$('lAdd').onclick=()=>{const i=LP.stops.length;pick('新增第 '+(i+1)+' 個停留站','',$('lAdd'),s=>{LP.stops.push({s,stay:120,next:'09:00',ty:SET.lpTy.slice()});LP.picks={};LP.bad=null;lpSave();lpUI()})};
+$('lAdd').onclick=()=>{const i=LP.stops.length;pick('第 '+(i+1)+' 站（下一站）','',$('lAdd'),s=>{LP.stops.push({s,stay:120,next:'09:00',ty:SET.lpTy.slice()});LP.picks={};LP.bad=null;lpSave();lpUI()})};
 $('lStops').addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;const i=+b.closest('.sp').dataset.i,a=b.dataset.act,S=LP.stops;
-  if(a==='st'){pick('第 '+(i+1)+' 個停留站',S[i].s,b,s=>{S[i].s=s;LP.picks={};lpSave();lpUI()});return}
+  if(a==='st'){pick('第 '+(i+1)+' 站',S[i].s,b,s=>{S[i].s=s;LP.picks={};lpSave();lpUI()});return}
   if(a==='up'&&i>0)[S[i-1],S[i]]=[S[i],S[i-1]];
   if(a==='dn'&&i<S.length-1)[S[i+1],S[i]]=[S[i],S[i+1]];
   if(a==='rm')S.splice(i,1);
@@ -797,7 +787,7 @@ $('lStops').addEventListener('click',e=>{const t=e.target.closest('input[data-ac
 $('lStops').addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset.ty!=null){const k=el.dataset.ty,on=[...el.closest('.tys').querySelectorAll('input:checked')].map(i=>i.value);
-    if(k==='ret')LP.retTy=on;else if(LP.stops[+k])LP.stops[+k].ty=on;LP.picks={};lpSave();return}
+    if(LP.stops[+k])LP.stops[+k].ty=on;LP.picks={};lpSave();return}
   const sp=el.closest('.sp');if(!sp||sp.dataset.i==null)return;const i=+sp.dataset.i,p=LP.stops[i];if(!p)return;
   if(el.dataset.act==='stay'){p.stay=el.value==='n'?'n':+el.value;if(p.stay==='n'&&!p.next)p.next='09:00';LP.bad=null;lpUI()}
   if(el.dataset.act==='next'){p.next=el.value||'09:00';const v=el.parentNode.querySelector('.tv');if(v)v.textContent=p.next}
@@ -809,18 +799,17 @@ async function lpRun(){
   const my=++lpSeq;lpLast=true;
   if(!SET.O){$('lOut').innerHTML='<div class="empty-msg">先選出發站。</div>';return}
   const stops=LP.stops.filter(p=>p.s);
-  if(!stops.length){$('lOut').innerHTML='<div class="empty-msg">每一段只排直達車，請至少加一個停留站。</div>';return}
-  const pts=[SET.O,...stops.map(p=>p.s),SET.O],tys=[...stops.map(p=>p.ty),LP.retTy];
+  if(!stops.length){$('lOut').innerHTML='<div class="empty-msg">請至少加一站。</div>';return}
+  const pts=[SET.O,...stops.map(p=>p.s)],tys=stops.map(p=>p.ty);
   for(let i=0;i+1<pts.length;i++)if(norm(pts[i])===norm(pts[i+1])){$('lOut').innerHTML=`<div class="empty-msg">「${esc(pts[i])}」連續出現兩次，請調整停留站。</div>`;return}
-  const nights=stops.filter(p=>p.stay==='n').length;
+  const nights=stops.slice(0,-1).filter(p=>p.stay==='n').length;
   const d0=$('ld').value||todayS();cleanup();
   const dates=[];for(let i=0;i<=nights;i++)dates.push(addDay(d0,i));
   status('ld');$('lGo').disabled=true;
   const R=await Promise.all(dates.map(load));
   if(my!==lpSeq)return;$('lGo').disabled=false;
-  const xf=SET.lxf,segN=pts.length-1,ad=autoDir(),dir=ad.dir;
+  const xf=SET.lxf,segN=pts.length-1;
   let html='',warn='';
-  if(ad.tot>14)warn='<div class="empty-msg warn">停留站的順序繞了不只一圈，請檢查順序。</div>';
   let day=0,t=pt($('lt').value)??480,used=new Set([0]),ok=true,lastArr=null;LP.bad=null;
   for(let k=0;k<segN;k++){
     const a=pts[k],bb=pts[k+1],date=addDay(d0,day),r=R[day]||await load(date);used.add(day);
@@ -828,7 +817,7 @@ async function lpRun(){
     if(!r||!r.db){html+=`<div class="sg fail">${head}<div>這天的時刻表抓不到。</div></div>`;ok=false;break}
     const db=r.db,s=db.st.indexOf(norm(a)),dst=db.st.indexOf(norm(bb));
     if(s<0||dst<0){html+=`<div class="sg fail">${head}<div>時刻表找不到「${esc(s<0?a:bb)}」。</div></div>`;ok=false;break}
-    const ty=new Set(tys[k]),arc=arcSet(a,bb,dir,false),all=directs(db,date,ty,s,dst,arc),opts=all.filter(o=>o.dep>=t).slice(0,12);
+    const ty=new Set(tys[k]),arc=null,all=directs(db,date,ty,s,dst,arc),opts=all.filter(o=>o.dep>=t).slice(0,12);
     const G={db};
     if(!opts.length){
       // leg can't be made: red block, mark the stop whose stay leads here, give the two hints
@@ -836,7 +825,7 @@ async function lpRun(){
       const last=all.at(-1),vh=viaHint(db,date,ty,s,dst,arc,xf);
       let hint=`<div class="fh">⚠ ${last?`${fm(t)} 之後，今天沒有`:'今天沒有'} ${esc(a)} 直達 ${esc(bb)} 的車${ty.size<ALLTY.length?'（在勾選的車種裡）':''}。</div><ul>`;
       if(last)hint+=`<li>直達：最晚 <b>${fm(last.dep)}</b> 要在 ${esc(a)} 上車（${esc(tname(G,last.ti))}，${fm(last.arr)} 到 ${esc(bb)}）。</li>`;
-      if(vh&&(!last||vh.dep>last.dep))hint+=`<li>轉乘：最晚 <b>${fm(vh.dep)}</b> 從 ${esc(a)} 搭 ${esc(tname(G,vh.ti))} 到 <b>${esc(db.st[vh.X])}</b>（${fm(vh.a1)}），換 ${esc(tname(G,vh.t2.ti))}（${fm(vh.t2.dep)} 開，${fm(vh.t2.arr)} 到 ${esc(bb)}）。<br><button type="button" class="btn sm addst" data-k="${k}" data-s="${esc(db.st[vh.X])}">把「${esc(db.st[vh.X])}」加成停留站</button></li>`;
+      if(vh&&(!last||vh.dep>last.dep))hint+=`<li>轉乘：最晚 <b>${fm(vh.dep)}</b> 從 ${esc(a)} 搭 ${esc(tname(G,vh.ti))} 到 <b>${esc(db.st[vh.X])}</b>（${fm(vh.a1)}），換 ${esc(tname(G,vh.t2.ti))}（${fm(vh.t2.dep)} 開，${fm(vh.t2.arr)} 到 ${esc(bb)}）。<br><button type="button" class="btn sm addst" data-k="${k}" data-s="${esc(db.st[vh.X])}">把「${esc(db.st[vh.X])}」加進行程</button></li>`;
       hint+=`</ul><div class="fs">可以縮短前面的停留、調整前面的班次，或改成過夜。</div>`;
       html+=`<div class="sg fail">${head}${hint}</div>`;ok=false;break;
     }
@@ -857,7 +846,7 @@ async function lpRun(){
         if(rt>=1440){day++;rt-=1440}t=rt}
     }
   }
-  if(ok&&lastArr)html+=`<div class="fin">第 ${lastArr.day+1} 天 ${mdw(lastArr.date)} ${fm(lastArr.arr)} 回到 ${esc(SET.O)}</div>`;
+  if(ok&&lastArr)html+=`<div class="fin">第 ${lastArr.day+1} 天 ${mdw(lastArr.date)} ${fm(lastArr.arr)} ${norm(pts.at(-1))===norm(SET.O)?'回到':'抵達'} ${esc(pts.at(-1))}</div>`;
   status([...used].sort().map(d=>R[d]).filter(Boolean));
   lpUI();
   $('lOut').innerHTML=`<h2>行程</h2>${warn}<div class="sgs">${html}</div>`;
@@ -865,7 +854,7 @@ async function lpRun(){
 }
 $('lOut').addEventListener('click',e=>{
   const ad=e.target.closest('.addst');
-  if(ad){const k=+ad.dataset.k;LP.stops.splice(k,0,{s:ad.dataset.s,stay:0,next:'09:00',ty:(LP.stops[k]?LP.stops[k].ty:LP.retTy).slice()});LP.picks={};lpSave();lpUI();toast('已加入停留站：'+ad.dataset.s);lpRun();return}
+  if(ad){const k=+ad.dataset.k;LP.stops.splice(k,0,{s:ad.dataset.s,stay:0,next:'09:00',ty:(LP.stops[k]?LP.stops[k].ty:SET.lpTy).slice()});LP.picks={};lpSave();lpUI();toast('已加進行程：'+ad.dataset.s);lpRun();return}
   const b=e.target.closest('.alt button');if(!b)return;
   const k=+b.dataset.k,j=+b.dataset.j,o=LP.cur&&LP.cur[k]&&LP.cur[k][j];if(!o)return;
   for(const key of Object.keys(LP.picks))if(+key>k)delete LP.picks[key];
@@ -877,21 +866,21 @@ $('lOut').addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS
 const svs=()=>{const a=lsj('trip-saved');return Array.isArray(a)?a:[]};
 function svDraw(){
   const a=svs();
-  $('svl').innerHTML=a.length?a.map((v,i)=>`<div class="svi"><button type="button" class="use" data-i="${i}"><b>${esc(v.name)}</b><span>${esc(v.O)} 出發 ${esc(v.lt)}・${v.stops.length?v.stops.map(p=>esc(p.s)+(p.stay==='n'?'（過夜）':'')).join(' → '):'不停留'}</span></button><button type="button" class="ib del" data-i="${i}" aria-label="刪除 ${esc(v.name)}">×</button></div>`).join('')
+  $('svl').innerHTML=a.length?a.map((v,i)=>`<div class="svi"><button type="button" class="use" data-i="${i}"><b>${esc(v.name)}</b><span>${esc(v.lt)}・${[esc(v.O),...(v.free?v.stops:migrate(v.O,v.stops,v.retTy)).map((p,j,a)=>esc(p.s)+(p.stay==='n'&&j<a.length-1?'（過夜）':''))].join(' → ')}</span></button><button type="button" class="ib del" data-i="${i}" aria-label="刪除 ${esc(v.name)}">×</button></div>`).join('')
    :'<div class="empty-msg">還沒有存過行程。按 ☆ 存目前的行程。</div>';
 }
 $('lSave').onclick=()=>{$('svNew').hidden=false;$('svt').textContent='存行程';$('svName').value='';svDraw();openSh($('sv'),$('lSave'));setTimeout(()=>$('svName').focus(),50)};
 $('lMine').onclick=()=>{$('svNew').hidden=true;$('svt').textContent='我的行程';svDraw();openSh($('sv'),$('lMine'))};
 $('svOk').onclick=()=>{
   const name=$('svName').value.trim();if(!name){$('svName').focus();toast('請輸入行程名稱');return}
-  const a=svs(),v={name,O:SET.O,lt:$('lt').value||'08:00',dir:SET.dir,retTy:LP.retTy.slice(),stops:LP.stops.filter(p=>p.s).map(p=>({s:p.s,stay:p.stay,next:p.next||'09:00',ty:p.ty.slice()}))};
+  const a=svs(),v={name,free:1,O:SET.O,lt:$('lt').value||'08:00',stops:LP.stops.filter(p=>p.s).map(p=>({s:p.s,stay:p.stay,next:p.next||'09:00',ty:p.ty.slice()}))};
   const k=a.findIndex(x=>x.name===name);if(k>=0)a[k]=v;else a.push(v);
   toast(ls.set('trip-saved',JSON.stringify(a))?(k>=0?'已更新：':'已存：')+name:'無法儲存（瀏覽器不允許存資料）');closeSh($('sv'));
 };
 $('svName').addEventListener('keydown',e=>{if(e.key==='Enter')$('svOk').click()});
 $('svl').addEventListener('click',e=>{
   const u=e.target.closest('.use'),x=e.target.closest('.del'),a=svs();
-  if(u){const v=a[+u.dataset.i];if(!v)return;SET.O=v.O;if(v.dir)SET.dir=v.dir;SET.lt=v.lt;$('lt').value=v.lt;ltShow();LP.stops=v.stops.map(p=>({...p,ty:fixTy(p.ty||SET.lpTy)}));LP.retTy=fixTy(v.retTy||SET.lpTy);LP.picks={};LP.bad=null;lpSave();lpUI();closeSh($('sv'));toast('已載入：'+v.name);lpRun();return}
+  if(u){const v=a[+u.dataset.i];if(!v)return;SET.O=v.O;if(v.dir)SET.dir=v.dir;SET.lt=v.lt;$('lt').value=v.lt;ltShow();LP.stops=v.free?v.stops.map(p=>({...p,ty:fixTy(p.ty||SET.lpTy)})):migrate(v.O,v.stops,v.retTy);LP.picks={};LP.bad=null;lpSave();lpUI();closeSh($('sv'));toast('已載入：'+v.name);lpRun();return}
   if(x){if(!x.classList.contains('ask')){x.classList.add('ask');x.textContent='刪';x.style.width='auto';x.style.padding='0 8px';x.setAttribute('aria-label','再按一次確定刪除');setTimeout(()=>{if(x.isConnected)svDraw()},3500);return}
     a.splice(+x.dataset.i,1);ls.set('trip-saved',JSON.stringify(a));svDraw()}
 });
